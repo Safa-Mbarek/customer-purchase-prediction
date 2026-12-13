@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Customer Purchase Prediction | AI Dashboard</title>
+
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary-color: #7209b7;
+            --success-color: #06d6a0;
+            --danger-color: #ef476f;
+            --warning-color: #ffd166;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Effet de fond animé */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: backgroundMove 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes backgroundMove {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(40px, 40px);
+            }
+        }
+
+        /* Conteneur principal */
+        .container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            max-width: 550px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* En-tête */
+        h2 {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+
+        /* Sous-titre */
+        .subtitle {
+            text-align: center;
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        /* Style des champs de saisie */
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 0 0 18px 0;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            font-size: 15px;
+            font-family: inherit;
+            transition: var(--transition);
+            background: white;
+            outline: none;
+        }
+
+        input:hover {
+            border-color: #dee2e6;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Placeholder styling */
+        input::placeholder {
+            color: #adb5bd;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* Groupe de champs */
+        .input-group {
+            position: relative;
+            margin-bottom: 5px;
+        }
+
+        /* Bouton */
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 15px;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Résultat */
+        #result {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease-out;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animation de chargement pour le bouton */
+        button.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        button.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Style pour les messages d'erreur */
+        .error-message {
+            background: linear-gradient(135deg, #fff5f5, #ffe3e3) !important;
+            color: var(--danger-color) !important;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #f0fff4, #e6fffa) !important;
+            color: #0d6e4a !important;
+            border-left: 4px solid var(--success-color);
+        }
+
+        /* Tooltips personnalisés */
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.5;
+        }
+
+        /* Scrollbar personnalisé */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 640px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h2 {
+                font-size: 28px;
+            }
+
+            input {
+                padding: 12px 14px;
+                font-size: 14px;
+                margin-bottom: 15px;
+            }
+
+            button {
+                padding: 12px;
+                font-size: 15px;
+            }
+
+            #result {
+                font-size: 20px;
+                padding: 15px;
+            }
+
+            .subtitle {
+                font-size: 12px;
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .container {
+                padding: 25px 15px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            #result {
+                font-size: 18px;
+                padding: 12px;
+            }
+        }
+
+        /* Petit indicateur de champ requis */
+        .required-field::after {
+            content: '*';
+            color: var(--danger-color);
+            margin-left: 4px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--gray);
+            border-top: 1px solid #e9ecef;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🎯 Prédiction d'Achat Client</h2>
+        <div class="subtitle">Analyse prédictive basée sur l'intelligence artificielle</div>
+
+        <input id="age" type="number" placeholder=" Âge" step="1">
+
+        <input id="gender" type="number" placeholder="Genre (0=Homme, 1=Femme)" step="1" min="0" max="1">
+
+        <input id="income" type="number" placeholder="Revenu annuel (DT)" step="1000">
+
+        <input id="purchases" type="number" placeholder="Nombre d'achats" step="1">
+
+        <input id="category" type="number" placeholder="Catégorie de produit (0/1/2)" step="1" min="0" max="2">
+
+        <input id="time" type="number" placeholder="Temps passé sur le site (minutes)" step="0.1">
+
+        <input id="loyalty" type="number" placeholder="Programme de fidélité (0=Non, 1=Oui)" step="1" min="0" max="1">
+        <input id="discounts" type="number" placeholder="Réductions utilisées" step="1">
+
+        <button onclick="predict()">Prédire le comportement d'achat</button>
+
+        <div id="result">Prêt pour la prédiction</div>
+        <div class="footer">
+            Powered by Machine Learning | Real-time Analysis
+        </div>
+    </div>
+
+    <script>
+        function validateInputs(data) {
+            const validations = [
+                { condition: isNaN(data.Age) || data.Age < 18 || data.Age > 100, message: "L'âge doit être compris entre 18 et 100 ans" },
+                { condition: isNaN(data.Gender) || data.Gender < 0 || data.Gender > 1, message: "Le genre doit être 0 (Homme) ou 1 (Femme)" },
+                { condition: isNaN(data.AnnualIncome) || data.AnnualIncome < 0, message: "Le revenu annuel doit être un nombre positif" },
+                { condition: isNaN(data.NumberOfPurchases) || data.NumberOfPurchases < 0, message: "Le nombre d'achats doit être un nombre positif" },
+                { condition: isNaN(data.ProductCategory) || data.ProductCategory < 0 || data.ProductCategory > 2, message: "La catégorie de produit doit être 0, 1 ou 2" },
+                { condition: isNaN(data.TimeSpentOnWebsite) || data.TimeSpentOnWebsite < 0, message: "Le temps passé doit être un nombre positif" },
+                { condition: isNaN(data.LoyaltyProgram) || data.LoyaltyProgram < 0 || data.LoyaltyProgram > 1, message: "Le programme de fidélité doit être 0 ou 1" },
+                { condition: isNaN(data.DiscountsAvailed) || data.DiscountsAvailed < 0, message: "Les réductions utilisées doivent être un nombre positif" }
+            ];
+
+            for (let validation of validations) {
+                if (validation.condition) {
+                    return validation.message;
+                }
+            }
+            return null;
+        }
+
+        async function predict() {
+            const button = document.querySelector('button');
+            const resultDiv = document.getElementById('result');
+
+            // Récupération des valeurs
+            const data = {
+                Age: Number(document.getElementById("age").value),
+                Gender: Number(document.getElementById("gender").value),
+                AnnualIncome: Number(document.getElementById("income").value),
+                NumberOfPurchases: Number(document.getElementById("purchases").value),
+                ProductCategory: Number(document.getElementById("category").value),
+                TimeSpentOnWebsite: Number(document.getElementById("time").value),
+                LoyaltyProgram: Number(document.getElementById("loyalty").value),
+                DiscountsAvailed: Number(document.getElementById("discounts").value)
+            };
+
+            // Validation des entrées
+            const validationError = validateInputs(data);
+            if (validationError) {
+                resultDiv.innerHTML = ` ${validationError}`;
+                resultDiv.className = 'error-message';
+                return;
+            }
+
+            // Ajout de l'état de chargement
+            button.classList.add('loading');
+            button.disabled = true;
+            resultDiv.innerHTML = " Analyzing customer data...";
+            resultDiv.className = '';
+
+            try {
+                const response = await fetch("http://127.0.0.1:5000/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                button.classList.remove('loading');
+                button.disabled = false;
+
+                if (result.error) {
+                    resultDiv.innerHTML = ` Error: ${result.error}`;
+                    resultDiv.className = 'error-message';
+                    return;
+                }
+
+                // Affichage du résultat avec une animation
+                const prediction = result.purchase == 1;
+                const resultText = prediction ? "VA ACHETER" : "NE VA PAS ACHETER";
+                const subText = prediction ? "Forte probabilité d'achat détectée" : "Faible probabilité d'achat détectée";
+
+                resultDiv.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="font-size: 28px; margin-bottom: 5px;">${resultText}</div>
+                        <div style="font-size: 14px; font-weight: normal; opacity: 0.8;">${subText}</div>
+                        ${result.probability ? `<div style="font-size: 12px; margin-top: 8px;">Confidence: ${(result.probability * 100).toFixed(1)}%</div>` : ''}
+                    </div>
+                `;
+                resultDiv.className = prediction ? 'success-message' : '';
+
+            } catch (error) {
+                console.error('Prediction error:', error);
+                button.classList.remove('loading');
+                button.disabled = false;
+
+                if (error.message.includes('Failed to fetch')) {
+                    resultDiv.innerHTML = " Cannot connect to server. Please make sure the Flask backend is running on http://127.0.0.1:5000";
+                } else {
+                    resultDiv.innerHTML = ` Network Error: ${error.message}`;
+                }
+                resultDiv.className = 'error-message';
+            }
+        }
+
+        // Ajout de la possibilité d'appuyer sur Entrée pour soumettre
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    predict();
+                }
+            });
+        });
+
+        // Validation en temps réel pour les champs numériques
+        inputs.forEach(input => {
+            input.addEventListener('input', function () {
+                if (this.value && this.type === 'number') {
+                    let value = Number(this.value);
+                    if (this.id === 'gender' && (value < 0 || value > 1)) {
+                        this.style.borderColor = '#ef476f';
+                    } else if (this.id === 'category' && (value < 0 || value > 2)) {
+                        this.style.borderColor = '#ef476f';
+                    } else if (this.id === 'loyalty' && (value < 0 || value > 1)) {
+                        this.style.borderColor = '#ef476f';
+                    } else if (this.id === 'age' && (value < 18 || value > 100)) {
+                        this.style.borderColor = '#ef476f';
+                    } else {
+                        this.style.borderColor = '#e9ecef';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
